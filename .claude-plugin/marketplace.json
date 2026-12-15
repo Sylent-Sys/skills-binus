@@ -1,0 +1,19 @@
+{
+  "name": "binus-it",
+  "description": "Skill agent AI untuk pekerjaan tim BINUS IT: alur repo Azure DevOps, rilis, dan konvensi tim.",
+  "owner": {
+    "name": "Sylent-Sys",
+    "url": "https://github.com/Sylent-Sys"
+  },
+  "plugins": [
+    {
+      "name": "binus-skills",
+      "source": "./",
+      "description": "Semua skill di repo skills-binus. Daftar dan cara pakainya ada di README.md.",
+      "strict": false,
+      "skills": [
+        "./skills/binus-promote-to-prod"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+# skills-binus
+
+> Repo pribadi yang dikelola [Sylent-Sys](https://github.com/Sylent-Sys) untuk rekan kerja di BINUS IT. Bukan rilis resmi BINUS.
+
+Kumpulan skill agent AI untuk pekerjaan tim BINUS IT. Setiap skill adalah satu folder `skills/<nama>/` berisi `SKILL.md` (instruksi untuk agent) plus file pendukung opsional (`references/`, `scripts/`). Formatnya mengikuti standar terbuka [Agent Skills](https://agentskills.io/specification), jadi skill yang sama bisa dipakai di Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode, Windsurf, Kiro, dan agent lain yang mendukung standar itu.
+
+## Daftar skill
+
+| Skill | Kegunaan | Butuh |
+|---|---|---|
+| [binus-promote-to-prod](skills/binus-promote-to-prod/SKILL.md) | Membawa perubahan dari dev/UAT ke prod di repo Azure DevOps: memilih commit, cherry-pick ke branch prod pribadi, cek build dan dampak ke pengguna prod, lalu membuat atau memperbarui satu PR ke prod (tidak pernah di-complete). Juga menjawab "commit/fitur ini sudah masuk prod belum?" | git, PowerShell 7 (`pwsh`), `az` CLI atau web UI Azure DevOps |
+
+## Cara pasang
+
+Repo: [github.com/Sylent-Sys/skills-binus](https://github.com/Sylent-Sys/skills-binus). Repo ini publik, jadi tidak perlu login GitHub untuk memasangnya.
+
+Pilih **satu** cara per agent. Kalau satu skill terpasang dua kali (misalnya lewat `npx skills` dan lewat plugin Claude Code), agent akan melihat dua salinan.
+
+### A. `npx skills` — untuk semua agent sekaligus
+
+Memakai CLI `skills` ([vercel-labs/skills](https://github.com/vercel-labs/skills), lisensi MIT, butuh Node.js 22.20 atau lebih baru). CLI ini mendeteksi agent yang terpasang dan menautkan skill ke folder masing-masing. Tim memakai versi yang dikunci, saat ini **1.11.0**.
+
+```powershell
+$env:DISABLE_TELEMETRY = '1'
+npx skills@1.11.0 add Sylent-Sys/skills-binus -g
+```
+
+- `-g` memasang untuk semua proyek di laptop Anda. Tanpa `-g`, skill dipasang ke proyek di folder aktif.
+- `--list` hanya menampilkan isi repo; `-s binus-promote-to-prod` memilih satu skill; `-a claude-code` memilih agent. Lihat `npx skills@1.11.0 add --help`.
+- Perbarui dengan `npx skills@1.11.0 update -g`, hapus dengan `npx skills@1.11.0 remove binus-promote-to-prod -g`.
+- **Kenapa `DISABLE_TELEMETRY`:** CLI ini mengirim telemetri anonim ke skills.sh. Untuk repo GitHub publik, telemetri itu memuat nama repo dan skill, sehingga instalasi rekan kerja tercatat di direktori skills.sh. Matikan kalau tidak perlu. Variabel ini juga mematikan permintaan audit keamanan ke skills.sh. Supaya permanen, set variabel `DISABLE_TELEMETRY=1` di environment user Anda.
+- **Kenapa versinya dikunci:** `npx skills` tanpa versi mengunduh rilis terbaru dari npm setiap kali dijalankan, jadi kode yang berjalan di laptop rekan bisa berubah tanpa ada yang mengeceknya. Untuk menaikkan versi: lihat versi terbaru dengan `npm view skills version`, baca catatan rilisnya di repo vercel-labs/skills, lalu ganti angka versi di README ini lewat PR.
+
+### B. Plugin Claude Code
+
+Di Claude Code:
+
+```text
+/plugin marketplace add Sylent-Sys/skills-binus
+/plugin install binus-skills@binus-it
+```
+
+Skill muncul dengan nama `binus-skills:<nama-skill>`. Perbarui dengan `/plugin marketplace update binus-it`.
+
+### C. Clone + skrip install — tanpa Node, tanpa telemetri
+
+```powershell
+git clone https://github.com/Sylent-Sys/skills-binus.git "$HOME\Documents\Project\skills-binus"
+pwsh -NoProfile -File "$HOME\Documents\Project\skills-binus\tools\install.ps1"
+```
+
+Di macOS/Linux tanpa `pwsh`: `bash tools/install.sh`.
+
+Skrip ini membuat tautan (junction di Windows) dari folder skill setiap agent yang terdeteksi ke clone ini, jadi cukup `git pull` untuk memperbarui semuanya. Opsi:
+
+| Opsi (`install.ps1` / `install.sh`) | Fungsi |
+|---|---|
+| `-Agent claude,codex` / `--agent claude,codex` | Pilih agent: `claude`, `codex`, `cursor`, `copilot`, `gemini`, `opencode`, `windsurf`, `kiro`, `auto` (bawaan), `all` |
+| `-Skill <nama>` / `--skill <nama>` | Pasang skill tertentu saja |
+| `-Copy` / `--copy` | Salin, bukan tautkan. Jalankan ulang setelah `git pull` |
+| `-Project <folder>` / `--project <folder>` | Salin ke `.claude/skills` dan `.agents/skills` sebuah repo proyek, supaya semua yang clone proyek itu ikut mendapatkannya |
+| `-Uninstall` / `--uninstall` | Hapus yang dipasang skrip ini saja |
+| `-WhatIf` (PowerShell) | Tampilkan rencana tanpa mengubah apa pun |
+
+Skrip ini tidak pernah menimpa folder yang bukan buatannya, misalnya skill dengan nama sama yang dipasang lewat `npx skills`; folder seperti itu dilewati dan dilaporkan.
+
+### D. Claude.ai / Claude Desktop (chat)
+
+```powershell
+pwsh -NoProfile -File tools/package.ps1
+```
+
+Hasilnya `dist/<nama-skill>.zip`, yang bisa diunggah di pengaturan skill Claude kalau organisasi mengizinkan. Catatan: `binus-promote-to-prod` butuh git dan repo lokal, jadi paling berguna di agent coding (Claude Code, Codex, Cursor, dll.).
+
+### Folder skill per agent
+
+Untuk referensi, atau kalau mau menyalin manual. Sumber: tabel agent di dokumentasi CLI `skills`.
+
+| Agent | Global | Per proyek |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` |
+| Cursor | `~/.cursor/skills/` | `.agents/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` | `.agents/skills/` |
+| Gemini CLI | `~/.gemini/skills/` | `.agents/skills/` |
+| OpenCode | `~/.config/opencode/skills/` | `.agents/skills/` |
+| Windsurf | `~/.codeium/windsurf/skills/` | `.windsurf/skills/` |
+| Kiro CLI | `~/.kiro/skills/` | `.kiro/skills/` |
+
+## Pengaturan pribadi
+
+Skill di repo ini tidak menyimpan nilai per orang (nama di branch pribadi, nama author git, identitas git kerja, folder kerja). Saat pertama dipakai, agent mencarinya di memori atau file instruksi Anda, atau menebaknya dari git lalu meminta konfirmasi. Supaya tidak ditanya lagi, simpan di file instruksi global agent Anda (misalnya `~/.claude/CLAUDE.md` untuk Claude Code):
+
+```markdown
+## Pengaturan pribadi untuk skill BINUS
+- Nama di branch pribadi: budi (dev-budi, prod-budi, prod-budi-universal)
+- Nama author git: Budi Santoso, budis
+- Identitas git kerja: Budi Santoso <email kerja>
+- Folder kerja repo: C:\Users\<user>\Documents\Project
+```
+
+## Menambah atau mengubah skill
+
+1. Buat branch, lalu salin [templates/SKILL.template.md](templates/SKILL.template.md) ke `skills/<nama-skill>/SKILL.md`. Nama folder = `name` di frontmatter: huruf kecil, angka, dan tanda hubung, diawali `binus-`.
+2. Tulis `description` yang menyebut apa yang dikerjakan dan kapan dipakai, dengan kalimat yang benar-benar diketik pengguna (Indonesia dan Inggris). Agent memutuskan memakai skill hanya dari deskripsi ini.
+3. Jaga `SKILL.md` di bawah 500 baris; detail per repo atau per sistem taruh di `references/`, skrip di `scripts/` (utamakan PowerShell 7 supaya jalan di Windows, macOS, dan Linux).
+4. Jangan menulis secret, connection string, data pribadi, atau path dan nama Anda sendiri. Pakai placeholder seperti `<nama>` dan `<user>`.
+5. Jalankan pemeriksaan, lalu tambahkan baris di tabel "Daftar skill" di atas:
+
+   ```powershell
+   pwsh -NoProfile -File tools/validate.ps1 -UpdateMarketplace
+   ```
+
+6. Buat PR ke `main` (fork repo ini dulu kalau Anda bukan collaborator). Reviewer membaca isi skill seperti membaca kode, terutama `scripts/`, karena skill menjalankan perintah di laptop rekan kerja.
+
+Agent yang membantu Anda mengedit repo ini membaca aturan yang sama di [AGENTS.md](AGENTS.md).
+
+## Keamanan
+
+- Repo ini **publik**. Jangan menambahkan secret, data pribadi, data mahasiswa atau pegawai, maupun detail keamanan sistem (celah, bypass, konfigurasi auth, ID atau alamat internal yang tidak diperlukan skill). Pengetahuan seperti itu simpan di memori atau file instruksi lokal masing-masing, bukan di skill.
+- `tools/validate.ps1` mencari pola secret dan data pribadi yang umum, tetapi tidak menjamin bersih. Review tetap wajib.
+- Kalau secret terlanjur ter-commit, menghapusnya dari file tidak cukup: rotasi secret itu, dan ikuti prosedur insiden BINUS bersama IT Security.
+- CLI `skills` berlisensi MIT, jadi aman dipakai. Yang perlu dijaga: matikan telemetri (`DISABLE_TELEMETRY=1`) dan pakai versi yang dikunci di bagian "Cara pasang", bukan `npx skills` tanpa versi.
+
+## Struktur repo
+
+```text
+skills-binus/
+├── skills/<nama-skill>/       satu folder per skill (SKILL.md, references/, scripts/)
+├── .claude-plugin/
+│   └── marketplace.json       katalog plugin Claude Code (diperbarui oleh validate.ps1)
+├── templates/SKILL.template.md
+├── tools/
+│   ├── install.ps1 / .sh      pasang ke folder skill agent (tautan atau salinan)
+│   ├── validate.ps1           cek format, link, secret; -UpdateMarketplace
+│   └── package.ps1            buat dist/<skill>.zip untuk claude.ai
+├── AGENTS.md                  aturan untuk agent yang mengedit repo ini
+└── CLAUDE.md                  mengimpor AGENTS.md untuk Claude Code
+```

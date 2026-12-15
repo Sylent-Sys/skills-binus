@@ -1,0 +1,16 @@
+# Build output (tools/package.ps1)
+dist/
+
+# skill-creator eval workspaces
+*-workspace/
+
+# Created if someone runs `npx skills add` without -g inside this repo
+.agents/
+skills-lock.json
+
+# Local agent settings
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
