@@ -9,6 +9,7 @@ Kumpulan skill agent AI untuk pekerjaan tim BINUS IT. Setiap skill adalah satu f
 | Skill | Kegunaan | Butuh |
 |---|---|---|
 | [binus-promote-to-prod](skills/binus-promote-to-prod/SKILL.md) | Membawa perubahan dari dev/UAT ke prod di repo Azure DevOps: memilih commit, cherry-pick ke branch prod pribadi, cek build dan dampak ke pengguna prod, lalu membuat atau memperbarui satu PR ke prod (tidak pernah di-complete). Juga menjawab "commit/fitur ini sudah masuk prod belum?" | git, PowerShell 7 (`pwsh`), `az` CLI atau web UI Azure DevOps |
+| [binus-prod-incident](skills/binus-prod-incident/SKILL.md) | Investigasi masalah di prod/UAT sampai ketemu akar masalahnya, tanpa mengubah apa pun di prod: menelusuri kode yang benar-benar ter-deploy di semua lapisan, query data prod read-only yang sempit, memeriksa klaim analisis orang lain atau AI lain satu per satu, menyiapkan query KQL plus panduan membaca hasilnya untuk tim Infra, dan laporan dengan bukti E1…En yang sudah bersih dari data pribadi (skrip `Protect-Evidence.ps1`) | git, akses baca repo; PowerShell 7 untuk skrip bukti |
 
 ## Cara pasang
 

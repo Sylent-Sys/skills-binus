@@ -12,6 +12,7 @@
       "description": "Semua skill di repo skills-binus. Daftar dan cara pakainya ada di README.md.",
       "strict": false,
       "skills": [
+        "./skills/binus-prod-incident",
         "./skills/binus-promote-to-prod"
       ]
     }
