@@ -21,7 +21,7 @@ Repo ini adalah kumpulan skill agent AI untuk tim BINUS IT, publik di GitHub (Sy
 
 ## Sebelum selesai
 
-1. `pwsh -NoProfile -File tools/validate.ps1 -UpdateMarketplace`, lalu pastikan tidak ada `ERROR`.
+1. `pwsh -NoProfile -File tools/validate.ps1 -UpdateMarketplace`, lalu pastikan tidak ada `ERROR`. Skrip ini merender setiap diagram Mermaid di markdown repo dengan mermaid-cli (`mmdc`), karena GitHub menampilkan diagram yang rusak sebagai kotak error. Kalau `mmdc` belum terpasang dan perubahan menyentuh diagram, pasang dulu (`npm i -g @mermaid-js/mermaid-cli`); jangan lewati dengan `-SkipMermaid`. Placeholder di dalam diagram harus berada di label berkutip.
 2. Tambahkan atau perbarui baris skill di tabel "Daftar skill" di `README.md`.
 3. Naikkan `metadata.version` di frontmatter skill yang berubah.
 4. Jangan commit atau push tanpa diminta pengguna. Commit memakai identitas git kerja pengguna.

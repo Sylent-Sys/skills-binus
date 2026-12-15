@@ -149,6 +149,8 @@ Skill di repo ini tidak menyimpan nilai per orang (nama di branch pribadi, nama 
    pwsh -NoProfile -File tools/validate.ps1 -UpdateMarketplace
    ```
 
+   Pemeriksaan ini juga merender setiap diagram Mermaid di markdown repo, supaya diagram yang rusak tidak tampil sebagai kotak error di GitHub. Untuk itu butuh mermaid-cli (`npm i -g @mermaid-js/mermaid-cli`); tanpanya, muncul peringatan.
+
 6. Buat PR ke `main` (fork repo ini dulu kalau Anda bukan collaborator). Reviewer membaca isi skill seperti membaca kode, terutama `scripts/`, karena skill menjalankan perintah di laptop rekan kerja.
 
 Agent yang membantu Anda mengedit repo ini membaca aturan yang sama di [AGENTS.md](AGENTS.md).

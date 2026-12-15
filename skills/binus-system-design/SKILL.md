@@ -4,7 +4,7 @@ description: Produce a complete system design document for a BINUS IT system or 
 compatibility: Writes Markdown with Mermaid diagrams. Reads the existing repos when the design touches a current system. PowerShell 7 (pwsh) for the bundled document checker; mermaid-cli (mmdc) optional for rendering diagrams. Works with the superpowers and antislop skills when they are installed, without needing them.
 metadata:
   owner: BINUS IT
-  version: "1.1"
+  version: "1.2"
 ---
 
 # System design for BINUS IT

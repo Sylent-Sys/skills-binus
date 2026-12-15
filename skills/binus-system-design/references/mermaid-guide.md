@@ -17,6 +17,7 @@ Don't paste internal designs into public online editors to check them. Render lo
 
 - **Quote labels** that contain anything but letters, digits and spaces: `A["Ajukan cuti (mahasiswa)"]`, `B{"Disetujui?"}`, edge labels `-- "ya" -->`.
 - **Simple node IDs:** letters and digits only (`A`, `api`, `db1`). Never use `end` as an ID; it closes blocks.
+- **State names are IDs too.** In a state diagram, a status with spaces or symbols (`Menunggu PA`) needs a declaration: `state "Menunggu PA" as MenungguPA`, then transitions use the ID.
 - **Close every block** with `end`: `subgraph`, and in sequence diagrams `alt`, `else` (inside `alt`), `opt`, `loop`, `par`, `critical`, `rect`.
 - **Avoid `;` and `#`** inside sequence messages and labels; they are parsed as syntax.
 - **Keep symbols out of messages when unsure.** Write `POST /api/requests/ID/decisions` rather than `{id}`, and give the exact route in the API section. A diagram that explains the flow doesn't need the exact syntax.

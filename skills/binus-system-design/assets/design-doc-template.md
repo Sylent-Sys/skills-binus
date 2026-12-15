@@ -15,6 +15,8 @@
 <!--
 Cara memakai template ini:
 - Isi atau hapus setiap {{...}}. Pemeriksa dokumen gagal kalau masih ada yang tertinggal.
+- Di diagram, placeholder sengaja ditaruh di label berkutip (`A["{{langkah}}"]`, `state "{{status awal}}" as S1`)
+  supaya template tetap bisa dirender. Pertahankan bentuk itu saat mengisinya.
 - Petunjuk di dalam komentar seperti ini tidak tampil saat dirender; boleh dibiarkan atau dihapus.
 - Mode Light: bagian bertanda [Full] boleh diisi "Tidak berlaku: <alasan satu kalimat>".
 - ID dipakai untuk ketertelusuran: FR (kebutuhan fungsional), BR (aturan bisnis), NFR, D (keputusan),
@@ -155,8 +157,11 @@ erDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> {{status awal}}
-    {{status awal}} --> {{status berikutnya}}: {{pemicu}}
+    state "{{status awal}}" as S1
+    state "{{status berikutnya}}" as S2
+    [*] --> S1
+    S1 --> S2: {{pemicu}}
+    S2 --> [*]
 ```
 
 ## 13. Kontrak API dan event

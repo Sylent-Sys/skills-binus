@@ -16,6 +16,8 @@
     Repo:
       - .claude-plugin/marketplace.json lists exactly the skills in skills/ (fix with -UpdateMarketplace)
       - README.md mentions every skill
+      - every ```mermaid block in the repo's markdown renders with mermaid-cli (mmdc), the way GitHub
+        would show it. Without mmdc this is a warning; -SkipMermaid skips it on purpose.
 
     The frontmatter parser handles the YAML subset these skills use: 'key: value', quoted values,
     block scalars (> and |) and one level of nested map. For a full check, also run
@@ -25,11 +27,14 @@
     pwsh -NoProfile -File tools/validate.ps1
 .EXAMPLE
     pwsh -NoProfile -File tools/validate.ps1 -UpdateMarketplace
+.EXAMPLE
+    pwsh -NoProfile -File tools/validate.ps1 -SkipMermaid    # quick run without rendering diagrams
 #>
 [CmdletBinding()]
 param(
     [string]$Root = (Split-Path -Parent $PSScriptRoot),
-    [switch]$UpdateMarketplace
+    [switch]$UpdateMarketplace,
+    [switch]$SkipMermaid
 )
 
 $ErrorActionPreference = 'Stop'
@@ -195,6 +200,53 @@ if (Test-Path $readmePath) {
     foreach ($n in $names) { if ($readme -notmatch [regex]::Escape($n)) { Add-Warn "README.md doesn't mention $n; add it to the skill list" } }
 }
 else { Add-Warn 'README.md is missing' }
+
+# Mermaid diagrams in the repo's markdown. GitHub renders them, so a broken one shows as an error box,
+# and agents copy them from templates and guides. Placeholders must sit inside quoted labels.
+$mdFiles = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter *.md -Force | Where-Object {
+    [System.IO.Path]::GetRelativePath($Root, $_.FullName).Replace('\', '/') -notmatch '(^|/)(\.git|node_modules|dist|\.agents|[^/]*-workspace)(/|$)'
+})
+$mermaidBlocks = @(foreach ($f in $mdFiles) {
+    $ls = @(Get-Content -LiteralPath $f.FullName -Encoding utf8)
+    for ($i = 0; $i -lt $ls.Count; $i++) {
+        if ($ls[$i] -notmatch '^\s*```\s*mermaid\s*$') { continue }
+        $j = $i + 1
+        while ($j -lt $ls.Count -and $ls[$j] -notmatch '^\s*```\s*$') { $j++ }
+        [pscustomobject]@{
+            Rel  = [System.IO.Path]::GetRelativePath($Root, $f.FullName).Replace('\', '/')
+            Line = $i + 1
+            Text = if ($j -gt $i + 1) { $ls[($i + 1)..($j - 1)] -join "`n" } else { '' }
+        }
+        $i = $j
+    }
+})
+if ($mermaidBlocks.Count -and -not $SkipMermaid) {
+    $mmdc = Get-Command mmdc -ErrorAction SilentlyContinue
+    if (-not $mmdc) {
+        Add-Warn "$($mermaidBlocks.Count) Mermaid diagram(s) not rendered: mermaid-cli isn't installed (npm i -g @mermaid-js/mermaid-cli). Pass -SkipMermaid to skip on purpose"
+    }
+    else {
+        $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('validate-mermaid-' + [guid]::NewGuid().ToString('n'))
+        New-Item -ItemType Directory $tmp | Out-Null
+        try {
+            $n = 0
+            foreach ($b in $mermaidBlocks) {
+                $n++
+                $src = Join-Path $tmp "d$n.mmd"
+                Set-Content -LiteralPath $src -Value $b.Text -Encoding utf8NoBOM
+                $out = @(& $mmdc.Source -i $src -o (Join-Path $tmp "d$n.svg") 2>&1 | ForEach-Object { "$_" })
+                if ($LASTEXITCODE) {
+                    $msg = @($out | Where-Object { $_ -match 'Parse error|Lexical error|Expecting|^\s*Error:' } | Select-Object -First 3) -join ' '
+                    if (-not $msg) { $msg = $out | Select-Object -Last 1 }
+                    $at = if ($msg -match 'on line (\d+)') { $b.Line + [int]$Matches[1] } else { $b.Line }
+                    Add-Err "$($b.Rel):${at}: Mermaid diagram doesn't render, so GitHub shows an error box: $($msg -replace '\s+', ' ')"
+                }
+            }
+            Write-Host "Rendered $n Mermaid diagram(s) with mermaid-cli."
+        }
+        finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+    }
+}
 
 # Report
 Write-Host "Checked $($names.Count) skill(s): $($names -join ', ')"
