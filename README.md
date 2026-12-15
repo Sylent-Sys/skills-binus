@@ -12,6 +12,8 @@ Kumpulan skill agent AI untuk pekerjaan tim BINUS IT. Setiap skill adalah satu f
 | [binus-prod-incident](skills/binus-prod-incident/SKILL.md) | Investigasi masalah di prod/UAT sampai ketemu akar masalahnya, tanpa mengubah apa pun di prod: menelusuri kode yang benar-benar ter-deploy di semua lapisan, query data prod read-only yang sempit, memeriksa klaim analisis orang lain atau AI lain satu per satu, menyiapkan query KQL plus panduan membaca hasilnya untuk tim Infra, dan laporan dengan bukti E1…En yang sudah bersih dari data pribadi (skrip `Protect-Evidence.ps1`) | git, akses baca repo; PowerShell 7 untuk skrip bukti |
 | [binus-system-design](skills/binus-system-design/SKILL.md) | Dokumen desain sistem lengkap ala system analyst, dari permintaan unit, dokumen lama, dan kode yang ada: lingkup, proses as-is dan to-be, kebutuhan ber-ID (FR/BR/NFR) dengan kriteria penerimaan, model data, kontrak API, arsitektur di stack Azure tim, keamanan dan privasi, rilis dan migrasi, skenario uji yang tertelusur ke kebutuhan, keputusan desain, dan pertanyaan terbuka. Markdown + Mermaid, mode Full atau Light, dengan skrip pemeriksa `Test-DesignDoc.ps1` | Markdown; PowerShell 7 untuk skrip pemeriksa; opsional mermaid-cli (`npm i -g @mermaid-js/mermaid-cli`) untuk merender diagram |
 
+Ketiganya bisa memakai [skill pendamping](#skill-pendamping-opsional) superpowers dan anti-slop kalau terpasang, tanpa mewajibkannya.
+
 ## Cara pasang
 
 Repo: [github.com/Sylent-Sys/skills-binus](https://github.com/Sylent-Sys/skills-binus). Repo ini publik, jadi tidak perlu login GitHub untuk memasangnya.
@@ -89,6 +91,40 @@ Untuk referensi, atau kalau mau menyalin manual. Sumber: tabel agent di dokument
 | Windsurf | `~/.codeium/windsurf/skills/` | `.windsurf/skills/` |
 | Kiro CLI | `~/.kiro/skills/` | `.kiro/skills/` |
 
+## Skill pendamping (opsional)
+
+Skill di repo ini bisa memakai dua kumpulan skill pihak ketiga kalau sudah terpasang, dan tetap berjalan penuh tanpa keduanya.
+
+| Kumpulan | Skill yang dipakai | Untuk |
+|---|---|---|
+| [obra/superpowers](https://github.com/obra/superpowers) (MIT) | brainstorming, writing-plans, systematic-debugging, verification-before-completion, using-git-worktrees | Dialog penggalian kebutuhan dan rencana implementasi (system-design), disiplin mencari akar masalah (prod-incident), worktree dan verifikasi sebelum PR (promote-to-prod) |
+| [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) (MIT) | antislop-copywriting, antislop-ui, antislop-human, bersama inti antislop | Prosa dokumen desain, laporan insiden, dan deskripsi PR; bagian UI di dokumen desain |
+
+Setiap skill BINUS punya bagian "Working with other skills" yang menyebut apa yang dipakai dari pendamping dan di mana aturan BINUS menang. Contohnya, brainstorming hanya dipakai untuk dialog penggalian kebutuhan sementara dokumennya tetap template BINUS, dan finishing-a-development-branch tidak dipakai karena PR prod tidak pernah di-complete.
+
+Pasang dengan versi yang dikunci (saat dicek: superpowers v7.1.0, anti-slop v4.1.1). Untuk naik versi, ganti tag di perintah ini lewat PR setelah membaca catatan rilisnya.
+
+```powershell
+$env:DISABLE_TELEMETRY = '1'
+npx skills@1.11.0 add https://github.com/obra/superpowers/tree/v7.1.0 -g
+npx skills@1.11.0 add https://github.com/miqdadbadjuber/anti-slop/tree/v4.1.1 -g
+```
+
+Di Claude Code keduanya juga tersedia sebagai plugin (lihat README masing-masing repo); plugin mengikuti versi terbaru, bukan versi yang dikunci.
+
+Pertimbangkan sebelum memasang:
+
+- superpowers mengubah cara kerja agent secara menyeluruh: agent diminta memeriksa skill sebelum setiap jawaban, dan beberapa skillnya mewajibkan dirinya dipakai, misalnya brainstorming sebelum pekerjaan kreatif apa pun. Versi pluginnya juga memasang hook yang berjalan setiap sesi dimulai; lewat `npx skills` yang terpasang hanya folder skill.
+- anti-slop menyatakan dirinya bukan untuk pekerjaan backend, data, atau infrastruktur, jadi di sini perannya terbatas pada tulisan dan UI.
+- superpowers mendahulukan instruksi pengguna (CLAUDE.md, AGENTS.md) atas skillnya. Kalau ingin urutan prioritas ini berlaku di semua pekerjaan, bukan hanya saat skill BINUS aktif, tambahkan di file instruksi Anda:
+
+```markdown
+## Skill pendamping
+- Desain sistem BINUS memakai template binus-system-design; brainstorming hanya untuk dialog penggalian kebutuhan.
+- PR ke prod tidak pernah di-complete atau di-merge, apa pun saran skill lain.
+- Saat investigasi insiden, prod hanya dibaca; perbaikan adalah langkah terpisah yang disetujui.
+```
+
 ## Pengaturan pribadi
 
 Skill di repo ini tidak menyimpan nilai per orang (nama di branch pribadi, nama author git, identitas git kerja, folder kerja). Saat pertama dipakai, agent mencarinya di memori atau file instruksi Anda, atau menebaknya dari git lalu meminta konfirmasi. Supaya tidak ditanya lagi, simpan di file instruksi global agent Anda (misalnya `~/.claude/CLAUDE.md` untuk Claude Code):
@@ -123,6 +159,7 @@ Agent yang membantu Anda mengedit repo ini membaca aturan yang sama di [AGENTS.m
 - `tools/validate.ps1` mencari pola secret dan data pribadi yang umum, tetapi tidak menjamin bersih. Review tetap wajib.
 - Kalau secret terlanjur ter-commit, menghapusnya dari file tidak cukup: rotasi secret itu, dan ikuti prosedur insiden BINUS bersama IT Security.
 - CLI `skills` berlisensi MIT, jadi aman dipakai. Yang perlu dijaga: matikan telemetri (`DISABLE_TELEMETRY=1`) dan pakai versi yang dikunci di bagian "Cara pasang", bukan `npx skills` tanpa versi.
+- Skill pendamping berasal dari repo pihak ketiga dan dijalankan oleh agent di laptop Anda. Baca perubahannya sebelum menaikkan tag versinya, sama seperti review skill di repo ini.
 
 ## Struktur repo
 

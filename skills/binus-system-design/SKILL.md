@@ -1,10 +1,10 @@
 ---
 name: binus-system-design
 description: Produce a complete system design document for a BINUS IT system or feature, as a system analyst would hand it to developers. Works from a unit's request, existing documents and the existing code, and writes one Markdown document with Mermaid diagrams covering scope, as-is and to-be processes, use cases, numbered requirements with acceptance criteria, business rules, data model, API contracts, architecture on the team's Azure stack, security and privacy, observability, release and migration, test scenarios traced to requirements, design decisions with trade-offs, and open questions. Use this whenever the user asks for a system design, technical design, functional or technical specification, solution design, "desain sistem", "rancang fitur", "buatkan dokumen analisis", "analisis kebutuhan", "SRS", "FSD", "TSD", "BRD", "ERD", "arsitektur untuk fitur ini", or wants a new feature or system planned before coding, even if they only paste a request from a unit and ask "ini bagaimana desainnya?".
-compatibility: Writes Markdown with Mermaid diagrams. Reads the existing repos when the design touches a current system. PowerShell 7 (pwsh) for the bundled document checker.
+compatibility: Writes Markdown with Mermaid diagrams. Reads the existing repos when the design touches a current system. PowerShell 7 (pwsh) for the bundled document checker; mermaid-cli (mmdc) optional for rendering diagrams. Works with the superpowers and antislop skills when they are installed, without needing them.
 metadata:
   owner: BINUS IT
-  version: "1.0"
+  version: "1.1"
 ---
 
 # System design for BINUS IT
@@ -27,6 +27,19 @@ Files in this skill:
 - **No secrets in the document.** Name settings and Key Vault secrets; never write their values.
 - **Security weaknesses found while reading code** (credentials in source, anonymous endpoints, disabled authorization checks) go to the user straight away, apart from the design, with advice to rotate what is exposed and to involve IT Security under the BINUS incident procedure. The document mentions them only where the design depends on them, never with values.
 - **Ask before committing or publishing** the document, and before creating work items from it.
+
+## Working with other skills
+
+These are optional. When they are installed (their names may carry a prefix, such as `superpowers:brainstorming`), use them for the parts below; when they aren't, the steps in this skill are complete on their own, and don't install them yourself. Companion skills add method, not permission: where one says something different, this skill's ground rules, steps and document format win, because they carry team rules the companion doesn't know.
+
+| Skill | Use it for | But |
+|---|---|---|
+| brainstorming (superpowers) | The discovery dialogue in step 3: one question at a time, options with a recommendation | When the user wants the draft first, its own opt-out applies and step 3's fallback takes over. Its approaches become D-xx decisions, and its review is the checklist in step 7. The result is one document in this skill's template, saved as step 8 says: no separate spec, no commit, and no implementation plan unless the user asks |
+| writing-plans (superpowers) | Turning an approved design into an implementation plan | Only after the user approves the design and asks to move on |
+| antislop-copywriting, with the antislop core | A prose pass over the document before step 7 | Keep IDs, tables, headings, acceptance criteria and the document's language as they are |
+| antislop-ui, antislop-human | The UI section: screen states, accessibility | The document describes screens; it doesn't contain UI code |
+
+The antislop core is written for building interfaces: it may ask which mode to use, which ends the turn, and it runs a delivery gate that expects a running app. For a document, don't stop to ask; apply its writing rules, and report the gate items that apply in your reply rather than in the document.
 
 ## Step 1: Size the job
 
@@ -91,7 +104,7 @@ It fails on missing required sections, FRs without a test row or without a menti
 
 ## Step 8: Deliver
 
-Save the document where the user wants it. Default: `docs/design/<yyyy-mm>-<feature-slug>.md` in the repo of the main system involved, or the current folder when there is no repo. Then reply in the user's language with:
+Save the document where the user wants it. Default: `docs/design/<yyyy-mm>-<feature-slug>.md` in the repo of the main system involved, or under the current folder (still in `docs/design/`) when there is no repo. The Markdown file is the deliverable even when other document or publishing tools are available; convert, upload or publish it only when the user asks. Then reply in the user's language with:
 
 1. The path, the mode, and a three-line summary of the design.
 2. The blocking open questions (Q-xx) and the assumptions (A-xx) that most change the design if wrong.

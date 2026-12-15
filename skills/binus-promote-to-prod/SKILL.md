@@ -1,10 +1,10 @@
 ---
 name: binus-promote-to-prod
 description: Promote changes in a BINUS IT repo on Azure DevOps (dev.azure.com/itbinus) from the dev or UAT branch to prod. Picks the right commits, cherry-picks them onto the developer's personal prod branch (such as prod-budi) in the prod worktree, checks the build and the impact on prod users, then opens or updates the single PR to prod without ever completing it. Also answers "is this commit or feature already in prod?" by comparing branches without checking anything out. Use this whenever the user says things like "bawa ke prod", "siapkan di workdir prod", "buat PR ke prod", "cherry-pick ke branch prod saya", "commit, push ke dev, merged ke dev, lalu PR ke prod", "sudah masuk prod belum?", "fitur ini ada di prod?", "bawa perubahan UAT ke prod", or asks to release, promote or ship a dev or UAT change to production in a BINUS repo, even if they never say "promote".
-compatibility: Needs git and PowerShell 7 (pwsh) for the bundled script; the az CLI with the azure-devops extension, or the Azure DevOps web UI, for PRs.
+compatibility: Needs git and PowerShell 7 (pwsh) for the bundled script; the az CLI with the azure-devops extension, or the Azure DevOps web UI, for PRs. Works with the superpowers and antislop skills when they are installed, without needing them.
 metadata:
   owner: BINUS IT
-  version: "1.1"
+  version: "1.2"
 ---
 
 # BINUS dev/UAT → prod promotion
@@ -34,6 +34,19 @@ Look for them first in what you already know about this user: your memory, and t
 - **Commit as the work identity.** The global git identity on this machine may be a personal one. Cherry-picks keep the original author but take the committer from config, so check `git config user.name` and `git config user.email` in the repo against the user's earlier commits on the remote, and set them per repo if they differ. Ask when unsure.
 - **Leave the main checkout alone.** It usually sits on the personal dev or UAT branch with uncommitted work. Do the prod work in a separate worktree.
 - **Keep secrets out of it.** Don't print tokens or keys, and don't pull tokens out of the credential manager to call APIs. Use the user's own `az` login or the Azure DevOps web UI.
+
+## Working with other skills
+
+These are optional. When they are installed (their names may carry a prefix, such as `superpowers:using-git-worktrees`), use them for the parts below; when they aren't, the steps in this skill are complete on their own, and don't install them yourself. Companion skills add method, not permission: where one says something different, this skill's ground rules win, because they carry team rules the companion doesn't know.
+
+| Skill | Use it for | But |
+|---|---|---|
+| using-git-worktrees (superpowers) | Creating the prod worktree in step 3 | Its location, name and long-path handling follow step 3 and repos.md |
+| verification-before-completion (superpowers) | Before saying the branch or PR is ready (step 6) | Run the baseline on `origin/prod` first; only new failures count |
+| finishing-a-development-branch (superpowers) | Not used in this flow | Its merge and PR options conflict with it: the prod PR is never completed, and every push needs the user's go-ahead |
+| antislop-copywriting, with the antislop core | The PR title and description | English, ASCII title, under 4000 characters, the template in azure-devops-pr.md |
+
+The antislop core is written for building interfaces: it may ask which mode to use, which ends the turn, and it runs a delivery gate that expects a running app. For a PR description, don't stop to ask; apply its writing rules only.
 
 ## Step 0: Pin down the request
 
