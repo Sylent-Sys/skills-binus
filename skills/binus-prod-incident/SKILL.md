@@ -4,7 +4,7 @@ description: Investigate a problem in a BINUS production or UAT system and find 
 compatibility: Needs git and read access to the repos involved. Prod data access, if any, should be read-only. PowerShell 7 (pwsh) for the bundled evidence script. Works with the superpowers and antislop skills when they are installed, without needing them.
 metadata:
   owner: BINUS IT
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Investigating a production incident

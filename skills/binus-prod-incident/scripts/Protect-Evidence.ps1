@@ -47,8 +47,11 @@ param(
 $ErrorActionPreference = 'Stop'
 function Split-List([string[]]$values) { @($values | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 function Format-Key([string]$k) { ($k -replace '[\s_\-\.]', '').ToLowerInvariant() }
+# Bad input exits with 2. Write-Error would end the script with exit code 1 under ErrorActionPreference Stop,
+# before `exit 2` runs, so write to stderr directly.
+function Stop-BadInput([string]$msg) { [Console]::Error.WriteLine($msg); exit 2 }
 
-if (-not $ScanOnly -and -not $OutDir) { Write-Error 'Give -OutDir for the sanitized copies, or use -ScanOnly.'; exit 2 }
+if (-not $ScanOnly -and -not $OutDir) { Stop-BadInput 'Give -OutDir for the sanitized copies, or use -ScanOnly.' }
 
 $sensitiveKeys = [System.Collections.Generic.HashSet[string]]::new([string[]]@(
     'name', 'fullname', 'firstname', 'lastname', 'middlename', 'displayname', 'nickname', 'username',
@@ -129,7 +132,7 @@ $extensions = '.json', '.har', '.csv', '.tsv', '.txt', '.log', '.md'
 $marker = '.protect-evidence'
 $files = [System.Collections.Generic.List[object]]::new()
 foreach ($p in Split-List $Path) {
-    if (-not (Test-Path -LiteralPath $p)) { Write-Error "Not found: $p"; exit 2 }
+    if (-not (Test-Path -LiteralPath $p)) { Stop-BadInput "Not found: $p" }
     $item = Get-Item -LiteralPath $p
     if ($item.PSIsContainer) {
         $base = $item.FullName
