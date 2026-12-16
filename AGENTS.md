@@ -17,6 +17,7 @@ Repo ini adalah kumpulan skill agent AI untuk tim BINUS IT, publik di GitHub (Sy
 - **Nilai pribadi** (nama branch, author git, email, path lokal) tidak boleh ditulis di skill. Ikuti pola bagian "Personal settings" di `skills/binus-promote-to-prod/SKILL.md`: jelaskan cara menemukannya dan minta konfirmasi pengguna.
 - **Keamanan:** tidak ada secret, connection string, token, data mahasiswa, atau data pegawai, termasuk sebagai contoh. Pakai placeholder yang jelas palsu. Karena repo ini publik, detail keamanan sistem (celah, bypass, konfigurasi auth) serta ID dan alamat internal yang tidak diperlukan skill juga tidak boleh masuk; pengetahuan seperti itu tinggal di memori lokal pengguna. Skill yang bisa push, membuat PR, menghapus, atau mengubah sistem harus menyuruh agent meminta izin pengguna dulu.
 - **Skrip:** utamakan PowerShell 7 (jalan di Windows, macOS, Linux), mandiri tanpa dependensi tambahan, aman dijalankan ulang, dan beri pesan error yang jelas. Skrip yang hanya membaca lebih disukai. Uji di repo uji buatan, jangan di repo kerja yang asli. File `.sh` harus LF.
+- **Skill dari riwayat kerja pengguna:** ikuti `skills/binus-skill-from-history/SKILL.md`. Riwayat (transkrip agent, memori, shell history) dibaca hanya seizin pengguna, dan draf dipindai dengan `scripts/Test-SkillDraft.ps1` milik skill itu sebelum masuk repo.
 - **Pustaka atau layanan baru:** sebutkan di PR supaya lisensinya dicek dan melewati review teknologi Divisi IT.
 
 ## Sebelum selesai

@@ -10,9 +10,10 @@ Kumpulan skill agent AI untuk pekerjaan tim BINUS IT. Setiap skill adalah satu f
 |---|---|---|
 | [binus-promote-to-prod](skills/binus-promote-to-prod/SKILL.md) | Membawa perubahan dari dev/UAT ke prod di repo Azure DevOps: memilih commit, cherry-pick ke branch prod pribadi, cek build dan dampak ke pengguna prod, lalu membuat atau memperbarui satu PR ke prod (tidak pernah di-complete). Juga menjawab "commit/fitur ini sudah masuk prod belum?" | git, PowerShell 7 (`pwsh`), `az` CLI atau web UI Azure DevOps |
 | [binus-prod-incident](skills/binus-prod-incident/SKILL.md) | Investigasi masalah di prod/UAT sampai ketemu akar masalahnya, tanpa mengubah apa pun di prod: menelusuri kode yang benar-benar ter-deploy di semua lapisan, query data prod read-only yang sempit, memeriksa klaim analisis orang lain atau AI lain satu per satu, menyiapkan query KQL plus panduan membaca hasilnya untuk tim Infra, dan laporan dengan bukti E1…En yang sudah bersih dari data pribadi (skrip `Protect-Evidence.ps1`) | git, akses baca repo; PowerShell 7 untuk skrip bukti |
+| [binus-skill-from-history](skills/binus-skill-from-history/SKILL.md) | Menjadikan pekerjaan yang sering diulang bersama agent sebagai skill baru, dari riwayat kerja pengguna sendiri: sesi agent sebelumnya, memori dan file instruksi, git log, PR, atau percakapan saat ini. Riwayat hanya dibaca seizin pengguna; pesan pengguna di transkrip Claude Code dan Codex diambil tanpa output tool (skrip `Get-UserMessages.ps1`). Mencari kandidat, menjadikan koreksi pengguna aturan beserta alasannya, membersihkan secret, data pribadi, dan detail internal (skrip `Test-SkillDraft.ps1`), menguji draf pada kasus lama, lalu mengusulkannya ke repo ini lewat PR atau menyimpannya sebagai skill pribadi | PowerShell 7 (`pwsh`), git; `gh` CLI atau web UI GitHub untuk PR |
 | [binus-system-design](skills/binus-system-design/SKILL.md) | Dokumen desain sistem lengkap ala system analyst, dari permintaan unit, dokumen lama, dan kode yang ada: lingkup, proses as-is dan to-be, kebutuhan ber-ID (FR/BR/NFR) dengan kriteria penerimaan, model data, kontrak API, arsitektur di stack Azure tim, keamanan dan privasi, rilis dan migrasi, skenario uji yang tertelusur ke kebutuhan, keputusan desain, dan pertanyaan terbuka. Markdown + Mermaid, mode Full atau Light, dengan skrip pemeriksa `Test-DesignDoc.ps1` | Markdown; PowerShell 7 untuk skrip pemeriksa; opsional mermaid-cli (`npm i -g @mermaid-js/mermaid-cli`) untuk merender diagram |
 
-Ketiganya bisa memakai [skill pendamping](#skill-pendamping-opsional) superpowers dan anti-slop kalau terpasang, tanpa mewajibkannya.
+Semua skill di atas bisa memakai [skill pendamping](#skill-pendamping-opsional) superpowers kalau terpasang, dan semuanya kecuali skill-from-history juga memakai anti-slop, tanpa mewajibkannya.
 
 ## Cara pasang
 
@@ -97,7 +98,7 @@ Skill di repo ini bisa memakai dua kumpulan skill pihak ketiga kalau sudah terpa
 
 | Kumpulan | Skill yang dipakai | Untuk |
 |---|---|---|
-| [obra/superpowers](https://github.com/obra/superpowers) (MIT) | brainstorming, writing-plans, systematic-debugging, verification-before-completion, using-git-worktrees | Dialog penggalian kebutuhan dan rencana implementasi (system-design), disiplin mencari akar masalah (prod-incident), worktree dan verifikasi sebelum PR (promote-to-prod) |
+| [obra/superpowers](https://github.com/obra/superpowers) (MIT) | brainstorming, writing-plans, systematic-debugging, verification-before-completion, using-git-worktrees, writing-skills | Dialog penggalian kebutuhan dan rencana implementasi (system-design), disiplin mencari akar masalah (prod-incident), worktree dan verifikasi sebelum PR (promote-to-prod), metode uji draf skill (skill-from-history) |
 | [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) (MIT) | antislop-copywriting, antislop-ui, antislop-human, bersama inti antislop | Prosa dokumen desain, laporan insiden, dan deskripsi PR; bagian UI di dokumen desain |
 
 Setiap skill BINUS punya bagian "Working with other skills" yang menyebut apa yang dipakai dari pendamping dan di mana aturan BINUS menang. Contohnya, brainstorming hanya dipakai untuk dialog penggalian kebutuhan sementara dokumennya tetap template BINUS, dan finishing-a-development-branch tidak dipakai karena PR prod tidak pernah di-complete.
@@ -138,6 +139,10 @@ Skill di repo ini tidak menyimpan nilai per orang (nama di branch pribadi, nama 
 ```
 
 ## Menambah atau mengubah skill
+
+Kalau skill yang ingin Anda tambahkan berasal dari pekerjaan yang sering Anda ulang bersama agent, pasang skill ini lalu minta agent Anda "buatkan skill dari riwayat saya" atau "jadikan yang barusan kita kerjakan sebagai skill". [binus-skill-from-history](skills/binus-skill-from-history/SKILL.md) meminta izin sebelum membaca riwayat, membersihkan isinya, menguji draf, dan menjalankan langkah di bawah. Commit, push, dan PR tetap menunggu persetujuan Anda.
+
+Langkah manualnya:
 
 1. Buat branch, lalu salin [templates/SKILL.template.md](templates/SKILL.template.md) ke `skills/<nama-skill>/SKILL.md`. Nama folder = `name` di frontmatter: huruf kecil, angka, dan tanda hubung, diawali `binus-`.
 2. Tulis `description` yang menyebut apa yang dikerjakan dan kapan dipakai, dengan kalimat yang benar-benar diketik pengguna (Indonesia dan Inggris). Agent memutuskan memakai skill hanya dari deskripsi ini.
