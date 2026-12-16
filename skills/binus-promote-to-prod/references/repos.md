@@ -8,7 +8,7 @@ All repos live under `https://dev.azure.com/itbinus/<project>/_git/<repo>`, usua
 
 **Git identity.** Commit with the BINUS work identity (name plus binus.edu address), not the machine's global identity, which may be personal. Check before each push.
 
-**Author names.** Matching on the author filter or on commit subjects misses squashed or old work, so confirm by content as well.
+**Author names.** People commit under several names, so collect them by e-mail (see "Personal settings" in SKILL.md). Squashed or old work has no matching commit in prod; the script's content check (`ContentInProd`) covers it.
 
 ## SSG3-C1-AcademicServices (frontend, React)
 
@@ -32,13 +32,16 @@ Gotchas:
 | Item | Value |
 |---|---|
 | Source | `uat`. Personal branch such as `uat-<nama>`, with a PR to `uat` |
-| Prod branch | `prod-<nama>` in both repos, with a PR to `prod` that is never completed |
+| Prod branch | `prod-<nama>` in both repos, with a PR to `prod` that is never completed. Feature branches such as `prod-<nama>-<fitur>` exist too; `-Waiting 'origin/prod-<nama>*'` covers them all |
 | Prod worktree | A temporary worktree is fine. Delete it afterwards |
 | PR order | Backend PR first, then the frontend PR with a link to it, then add the frontend link to the backend description |
+| Source PR merges | Both `Merged PR <n>: ...` and `Merge pull request <n> from ...` occur |
 
 Gotchas:
 - **Never promote** UAT-only commits, such as helpers that exist only to make testing on UAT easier. Check the user's project memory for known ones, or ask. The same goes for commits that were later reverted on `uat`.
-- UAT has helpers that prod lacks, for example `ThesisJourneyHelper.GetTotalCompleteStage` from commit `7fe95fce`. When a change needs such a helper and the helper's commit isn't the user's, adapt the prod commit instead of promoting that commit, and record it under "Conflict resolution".
+- `uat` and `prod` share little history (they diverged around September 2026), so most of a developer's older commits show as `ContentInProd` rather than `InProd`. That is expected.
+- `uat` holds folders that never go to prod: agent working folders (such as `.hermes/` and `.kilo/`) and sample-data folders. Pass them with `-IgnorePath`, and leave them out of cherry-picks.
+- UAT has helpers that prod lacks, for example `ThesisJourneyHelper.GetTotalCompleteStage` from commit `7fe95fce`. That one is a method in a file prod also has, so the script's dependency columns don't flag it and only the build does. When a change needs such a helper and the helper's commit isn't the user's, adapt the prod commit instead of promoting that commit, and record it under "Conflict resolution".
 - **Disk:** the backend build output is about 360 MB and the frontend about 700 MB. In the worktree, build only BLL, DAL and Tests (about 150 MB).
 - **Backend tests** (`Binus.ThesisApp.BLL.Tests`): both `uat` and `prod` have known failing tests, so run a baseline on `origin/prod` first. As of 2026-11-11, `ExaminerAvailabilityTests.cs` didn't compile on prod because of missing usings. Leave that file out locally to run the other tests.
 - **Frontend:** `pnpm install --frozen-lockfile`. `pnpm run typecheck` and `pnpm test` have failures in unrelated modules that were already there, so look only at the changed files. Junction `node_modules` from the main checkout when `package.json` and the lockfile match.

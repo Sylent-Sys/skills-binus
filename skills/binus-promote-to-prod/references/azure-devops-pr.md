@@ -90,3 +90,13 @@ Send it with the same `az rest --method patch` call. After completing, run `git 
 ```
 
 When adding commits to an existing PR, extend each section instead of replacing it, and update the title so it names every feature in the PR.
+
+### Finding the source PR of a commit
+
+Azure DevOps writes the PR number into the merge commit, as `Merged PR <n>: <title>` or `Merge pull request <n> from <branch> into <target>`. The first such merge on the commit's way into the source branch is its PR:
+
+```powershell
+git log --ancestry-path --reverse -E --grep='^Merged? (PR|pull request) [0-9]+' --format='%h %s' <sha>..origin/<source> | Select-Object -First 1
+```
+
+A squash-merged PR has no merge commit; the commit on the source then carries `Merged PR <n>` in its own subject. Check that the PR title fits the commit, and write "unknown" in the table rather than guess.
