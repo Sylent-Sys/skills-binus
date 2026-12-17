@@ -4,7 +4,7 @@ description: Draft a leave request email (cuti, izin, sick leave) to the user's 
 compatibility: Needs access to the user's mailbox only to learn their format or to place the draft, through a browser with Outlook on the web, the Outlook desktop app, or a mail connector. Drafting alone needs nothing. PowerShell 7 (pwsh) is optional, for day names.
 metadata:
   owner: BINUS IT
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Leave request emails
@@ -42,7 +42,7 @@ Look for them first in your memory and the user's instruction files. Otherwise, 
 
 ## Working with other skills
 
-None are needed. If a browser skill is installed for the agent's browser tool, read it before opening Outlook on the web. Writing-style skills (antislop-copywriting and the like) are not used on the email body: the user's own format wins, even where a style guide would phrase it differently.
+None are needed. If a browser skill is installed for the agent's browser tool, read it before opening Outlook on the web. Applying the leave in BiPo, the HR app, is a separate step that binus-bipo covers when it is installed; this skill only writes the email. Writing-style skills (antislop-copywriting and the like) are not used on the email body: the user's own format wins, even where a style guide would phrase it differently.
 
 ## Step 1: Pin down the request
 
